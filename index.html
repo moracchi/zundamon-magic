@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マジシャン・ずんだもんの読心マジックショー 〜1から100の秘密〜</title>
+  <meta name="description" content="1〜100の中から心の中で思い浮かべた数字を、VOICEVOXずんだもんが絶妙な手品の間とメンタリズムで見抜く劇場型マジックWebアプリ。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="theater" class="theater mood-warm" data-phase="title">
+    <!-- 背景＆スポットライト照明レイヤー -->
+    <div class="stage-bg" aria-hidden="true"></div>
+    <div class="stage-lighting" aria-hidden="true"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- 開演前カーテン -->
+    <div id="curtain-overlay" class="curtain-overlay">
+      <div class="curtain curtain-left"></div>
+      <div class="curtain curtain-right"></div>
+      <div class="title-card">
+        <div class="title-emblem">✦ GRAND MENTALISM THEATER ✦</div>
+        <h1 class="title-main">
+          <span class="title-sub">天才マジシャン・ずんだもんの</span>
+          読心マジックショー
+        </h1>
+        <p class="title-tagline">〜 1から100の秘密、キミの心を見抜くのだ 〜</p>
+
+        <div class="title-features">
+          <span>🎙 VOICEVOX 7スタイル切替</span>
+          <span>🃏 7枚の魔導アルカナ</span>
+          <span>✨ 絶妙な間と逆転演出</span>
+        </div>
+
+        <button id="btn-open-show" class="btn-magic btn-primary btn-grand" type="button">
+          <span class="btn-sparkle">✦</span>
+          開演する（音声ON）
+          <span class="btn-sparkle">✦</span>
+        </button>
+
+        <div class="title-mode-row">
+          <label class="mode-pill">
+            <input type="radio" name="show-mode" value="twist" checked />
+            <span>🎭 ドラマチック逆転ショー（おすすめ）</span>
+          </label>
+          <label class="mode-pill">
+            <input type="radio" name="show-mode" value="direct" />
+            <span>🔮 クール直球メンタリズム</span>
+          </label>
+        </div>
+
+        <p class="title-credit">音声：VOICEVOX:ずんだもん ／ キャラクター：東北ずん子・ずんだもんプロジェクト</p>
+      </div>
+    </div>
+
+    <!-- 上部ヘッダーバー -->
+    <header class="theater-header">
+      <div class="header-left">
+        <span class="theater-brand">🎩 マジシャンずんだもん</span>
+        <div id="progress-dots" class="progress-dots" aria-label="進行状況">
+          <!-- 7枚のアルカナ進行ドット -->
+          <span class="prog-dot" data-idx="0" title="太陽の札">Ⅰ</span>
+          <span class="prog-dot" data-idx="1" title="月の札">Ⅱ</span>
+          <span class="prog-dot" data-idx="2" title="星の札">Ⅲ</span>
+          <span class="prog-dot" data-idx="3" title="鏡の札">Ⅳ</span>
+          <span class="prog-dot" data-idx="4" title="時の札">Ⅴ</span>
+          <span class="prog-dot" data-idx="5" title="運命の札">Ⅵ</span>
+          <span class="prog-dot" data-idx="6" title="深淵の札">Ⅶ</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-tempo" class="ctrl-btn" type="button" title="手品の間の長さを切り替え">
+          ⏱ 間：じっくり
+        </button>
+        <button id="btn-bgm" class="ctrl-btn" type="button" title="BGMのON/OFF">
+          🎵 BGM: ON
+        </button>
+        <button id="btn-mute" class="ctrl-btn" type="button" title="音声ミュート">
+          🔊 音声: ON
+        </button>
+        <button id="btn-restart-top" class="ctrl-btn" type="button" title="最初からやり直す">
+          ↺ 最初へ
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン舞台エリア -->
+    <main id="stage-main" class="stage-main layout-center">
+      <!-- ずんだもん立ち絵エリア -->
+      <section class="character-stage" aria-label="マジシャン・ずんだもん">
+        <div class="character-aura" id="character-aura"></div>
+        <div class="character-wrap" id="character-wrap">
+          <img
+            id="zunda-sprite"
+            class="zunda-sprite"
+            src="./assets/images/zunda_confident.png"
+            alt="マジシャン姿のずんだもん"
+            draggable="false"
+          />
+        </div>
+        <!-- 心拍・瞳チェックなどの演出オーバーレイバッジ -->
+        <div id="ritual-indicator" class="ritual-indicator hidden" aria-live="polite"></div>
+      </section>
+
+      <!-- 右側（または中央重畳）インタラクティブ・マジックエリア -->
+      <section id="magic-panel" class="magic-panel hidden">
+        <!-- 1. 7枚の魔導アルカナカードビュー -->
+        <div id="view-arcana" class="panel-view hidden">
+          <div class="arcana-card-shell" id="arcana-card-shell">
+            <div class="arcana-card-inner" id="arcana-card-inner">
+              <!-- カード裏面 -->
+              <div class="arcana-face arcana-back">
+                <img src="./assets/images/card-back.jpg" alt="魔法のカード裏面" draggable="false" />
+              </div>
+              <!-- カード表面（5帯×10数字） -->
+              <div class="arcana-face arcana-front">
+                <div class="arcana-header">
+                  <span id="arcana-icon" class="arcana-icon">☀</span>
+                  <div class="arcana-titles">
+                    <span id="arcana-en" class="arcana-en">I · THE SUN</span>
+                    <h2 id="arcana-name" class="arcana-name">太陽の札</h2>
+                  </div>
+                  <span id="arcana-step-badge" class="arcana-step-badge">1 / 7</span>
+                </div>
+
+                <p class="arcana-hint">思い浮かべた数字の範囲の段を探してみてね</p>
+
+                <div id="arcana-bands" class="arcana-bands">
+                  <!-- JSで5帯（各10数字・昇順）を描画 -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="arcana-actions" class="arcana-actions">
+            <button id="btn-ans-yes" class="btn-magic btn-yes" type="button" disabled>
+              <span class="ans-icon">✦</span>
+              <span>この中にある！</span>
+            </button>
+            <button id="btn-ans-no" class="btn-magic btn-no" type="button" disabled>
+              <span class="ans-icon">☾</span>
+              <span>ここにはない</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 心理フェイク①：色のイメージ選択ビュー -->
+        <div id="view-color-fake" class="panel-view hidden">
+          <div class="mystic-choice-box">
+            <div class="mystic-badge">✦ MENTAL READING ✦</div>
+            <h2 class="mystic-title">数字の色・温度のイメージは？</h2>
+            <p class="mystic-sub">深く考えず、一瞬の直感で選んでみてほしいのだ</p>
+            <div class="color-choice-grid">
+              <button class="btn-color-choice choice-warm" data-aura="warm" type="button">
+                <span class="choice-orb orb-warm"></span>
+                <strong>温かい色</strong>
+                <small>赤・オレンジ・太陽のような熱</small>
+              </button>
+              <button class="btn-color-choice choice-cool" data-aura="cool" type="button">
+                <span class="choice-orb orb-cool"></span>
+                <strong>冷たい色</strong>
+                <small>青・紫・月や氷のような静けさ</small>
+              </button>
+              <button class="btn-color-choice choice-mono" data-aura="mono" type="button">
+                <span class="choice-orb orb-mono"></span>
+                <strong>光・モノクロ</strong>
+                <small>白・銀・きらめく星のような質感</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. クライマックス：3D予言カード＆逆転変身ビュー -->
+        <div id="view-reveal" class="panel-view hidden">
+          <div class="reveal-stage">
+            <div id="prophecy-card" class="prophecy-card">
+              <div class="prophecy-card-inner" id="prophecy-card-inner">
+                <div class="prophecy-face prophecy-back">
+                  <img src="./assets/images/card-back.jpg" alt="予言カード裏面" draggable="false" />
+                  <div class="prophecy-back-glow"></div>
+                </div>
+                <div class="prophecy-face prophecy-front" id="prophecy-front">
+                  <div class="prophecy-corner tl" id="prophecy-corner-tl">?</div>
+                  <div class="prophecy-corner br" id="prophecy-corner-br">?</div>
+                  <div class="prophecy-label" id="prophecy-label">PROPHECY</div>
+                  <div class="prophecy-number" id="prophecy-number">?</div>
+                  <div class="prophecy-footer" id="prophecy-footer">✦ ZUNDAMON MAGIC ✦</div>
+                </div>
+              </div>
+              <div id="prophecy-flash" class="prophecy-flash"></div>
+            </div>
+
+            <!-- 偽発表時のリアクションボタン -->
+            <div id="fake-reaction-actions" class="reveal-actions hidden">
+              <button id="btn-fake-wrong" class="btn-magic btn-danger" type="button">
+                😆 ちがうよ！（ハズレ！）
+              </button>
+              <button id="btn-fake-right" class="btn-magic btn-subtle" type="button">
+                😳 えっ、当たってる！
+              </button>
+            </div>
+
+            <!-- 的中フィナーレのボタン群 -->
+            <div id="finale-actions" class="reveal-actions hidden">
+              <button id="btn-applause" class="btn-magic btn-primary" type="button">
+                👏 すごーい！（拍手する）
+              </button>
+              <button id="btn-replay" class="btn-magic btn-yes" type="button">
+                🃏 もう一回遊ぶ！
+              </button>
+              <button id="btn-secret" class="btn-magic btn-subtle" type="button">
+                🔍 タネ明かし…？
+              </button>
+              <div class="finale-mode-switch">
+                <button id="btn-toggle-mode" class="btn-link" type="button">
+                  次回演出：ドラマチック逆転モード（切替）
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 見落とし救済（ハミング距離1リカバリー）ビュー -->
+        <div id="view-recover" class="panel-view hidden">
+          <div class="mystic-choice-box">
+            <div class="mystic-badge">✦ MIND SYNC RECOVERY ✦</div>
+            <h2 class="mystic-title">心の候補が浮かび上がったのだ！</h2>
+            <p class="mystic-sub">この中にキミの数字はあるかな？（選んだ数字にピントを合わせるのだ！）</p>
+            <div id="recover-grid" class="recover-grid"></div>
+            <button id="btn-recover-none" class="btn-magic btn-subtle" type="button" style="margin-top: 14px;">
+              この中にはない（最初からやり直す）
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 中央アクションボタン（導入「思い浮かべた！」等） -->
+      <div id="center-cta-wrap" class="center-cta-wrap hidden">
+        <button id="btn-think-done" class="btn-magic btn-primary btn-pulse" type="button">
+          ✨ 思い浮かべた！（ショーを始める）
+        </button>
+      </div>
+    </main>
+
+    <!-- 下部：劇場セリフ字幕ボックス -->
+    <footer class="dialogue-dock">
+      <div class="dialogue-box" id="dialogue-box">
+        <div class="dialogue-meta">
+          <span class="speaker-name">ずんだもん</span>
+          <span id="style-badge" class="style-badge">ノーマル</span>
+          <span id="voice-wave" class="voice-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+        </div>
+        <p id="dialogue-text" class="dialogue-text">ようこそ！ 開演ボタンを押してマジックショーを始めよう。</p>
+      </div>
+      <div class="credit-bar">
+        <span>音声：<strong>VOICEVOX:ずんだもん</strong></span>
+        <span class="credit-sep">|</span>
+        <span>キャラクター：東北ずん子・ずんだもんプロジェクト</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
